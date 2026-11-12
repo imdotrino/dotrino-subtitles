@@ -1,0 +1,44 @@
+# Publica el binario de Linux x64 al etiquetar vX.Y.Z, con su atestación (CONVENCIONES §15).
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  linux-x64:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Version from the tag
+        id: v
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          grep -q "^version = \"$V\"" Cargo.toml || { echo "Cargo.toml is not at $V"; exit 1; }
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+      - name: Package
+        id: pkg
+        run: |
+          N="dotrino-subtitles-${{ steps.v.outputs.version }}-linux-x64"
+          mkdir -p "$N"
+          cp target/release/dotrino-subtitles LICENSE README.md "$N/"
+          tar czf "$N.tar.gz" "$N"
+          sha256sum "$N.tar.gz" | tee "$N.tar.gz.sha256"
+          echo "name=$N" >> "$GITHUB_OUTPUT"
+      - uses: actions/attest-build-provenance@v1
+        with:
+          subject-path: ${{ steps.pkg.outputs.name }}.tar.gz
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes \
+            "${{ steps.pkg.outputs.name }}.tar.gz" "${{ steps.pkg.outputs.name }}.tar.gz.sha256"

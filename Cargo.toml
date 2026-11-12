@@ -1,0 +1,20 @@
+[package]
+name = "dotrino-subtitles"
+version = "0.1.0"
+edition = "2024"
+description = "Subtítulos traducidos encima de la pantalla, con los modelos de Dotrino en tu computadora"
+license = "MIT"
+repository = "https://github.com/imdotrino/dotrino-subtitles"
+
+[dependencies]
+iced = { version = "0.14", features = ["tokio", "image"] }
+open = "5"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tokio = { version = "1", features = ["process", "io-util", "net", "time", "macros", "rt", "sync"] }
+dotrino-theme = { git = "https://github.com/imdotrino/dotrino-theme", rev = "bb1e5de" }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
