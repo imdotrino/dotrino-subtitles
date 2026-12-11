@@ -34,5 +34,11 @@ cargo test
 cargo run      # DOTRINO_MODELS_BIN=… para arrancar el gestor desde un checkout
 ```
 
+Los paquetes `@dotrino/*` no están en npmjs: salen del registro de Dotrino. Díselo a npm una vez por máquina:
+
+```bash
+npm config set @dotrino:registry https://dotrino-deps.s3.amazonaws.com/npm/
+```
+
 Requisitos en tiempo de ejecución: `pactl` y `parec` (paquete `pulseaudio-utils`), y el gestor
 (`npm i -g @dotrino/models`). Solo Linux por ahora.
